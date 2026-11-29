@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Your Campus with Ease - VGU Smart Campus Navigation{% endblock %}
+
+{% block content %}
+<!-- Sample Data Disclaimer Notice -->
+<div class="sample-notice-banner">
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <span class="sample-notice-badge">DEMO NOTICE</span>
+    <span><strong>SAMPLE CAMPUS MAP DATA:</strong> Exact VGU campus coordinates and indoor room positions are schematic sample models for project demonstration.</span>
+  </div>
+  <a href="{{ url_for('campus_map') }}" class="btn btn-outline btn-sm">View Layout</a>
+</div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-pattern"></div>
+  <div class="hero-content">
+    <div class="hero-subtitle-tag">
+      <i data-lucide="sparkles"></i>
+      <span>Vivekananda Global University, Jaipur</span>
+    </div>
+    <h1 class="hero-title">Explore Your Campus with Ease</h1>
+    <p class="hero-desc">
+      Effortlessly locate campus blocks, all 32 Admin Block rooms across 4 floors, academic departments, libraries, computer labs, food courts, and student hostels with intelligent shortest path routing and multilingual voice guidance.
+    </p>
+
+    <!-- Hero Search Bar -->
+    <form action="{{ url_for('search_page') }}" method="GET" class="hero-search-box">
+      <input type="text" name="q" class="hero-search-input" placeholder="Search by room (e.g. 101), block, library, lab, or hostel..." required>
+      <button type="submit" class="btn btn-navy">
+        <i data-lucide="search"></i>
+        <span>Search Campus</span>
+      </button>
+    </form>
+
+    <div class="hero-actions">
+      <a href="{{ url_for('campus_map') }}" class="btn btn-primary btn-lg">
+        <i data-lucide="map"></i>
+        <span>Explore Campus Map</span>
+      </a>
+      <a href="{{ url_for('route_page') }}" class="btn btn-secondary btn-lg" style="color: var(--primary-navy);">
+        <i data-lucide="navigation"></i>
+        <span>Calculate Route</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Campus Summary Statistics -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue">
+      <i data-lucide="building"></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value">3</div>
+      <div class="stat-label">Main Academic Blocks</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon navy">
+      <i data-lucide="layers"></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value">32</div>
+      <div class="stat-label">Admin Rooms (4 Floors)</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">
+      <i data-lucide="home"></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value">6</div>
+      <div class="stat-label">Residential Hostels</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon amber">
+      <i data-lucide="door-open"></i>
+    </div>
+    <div class="stat-info">
+      <div class="stat-value">3</div>
+      <div class="stat-label">Main Campus Gates</div>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation Shortcuts -->
+<div style="margin-bottom: 32px;">
+  <h2 class="card-title">
+    <i data-lucide="zap" style="color: var(--warning);"></i>
+    <span>Navigation Shortcuts</span>
+  </h2>
+  <p class="card-subtitle">One-click quick routes from Main Gate 3 to high-priority campus destinations.</p>
+
+  <div class="locations-grid">
+    <a href="{{ url_for('route_page') }}?start=gate_3&end=admin_room_101" class="location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-room">Room 101</span>
+        <span class="badge badge-block">Admin 1st Floor</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">Dean Academics Office (101)</h3>
+        <p class="location-card-desc">Direct route from Main Gate 3 to Admin Block First Floor Room 101.</p>
+      </div>
+      <div class="location-card-footer">
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--royal-blue);">185m &bull; ~2 min walk</span>
+        <span class="btn btn-sm btn-outline"><i data-lucide="arrow-right"></i> Navigate</span>
+      </div>
+    </a>
+
+    <a href="{{ url_for('route_page') }}?start=gate_3&end=central_library" class="location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-library">Library</span>
+        <span class="badge badge-block">Near Academic Block</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">Central Library</h3>
+        <p class="location-card-desc">Navigate directly to the University Central Library and Digital Resource Center.</p>
+      </div>
+      <div class="location-card-footer">
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--royal-blue);">325m &bull; ~4 min walk</span>
+        <span class="btn btn-sm btn-outline"><i data-lucide="arrow-right"></i> Navigate</span>
+      </div>
+    </a>
+
+    <a href="{{ url_for('route_page') }}?start=gate_3&end=tech_block_ai_lab" class="location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-lab">Laboratory</span>
+        <span class="badge badge-block">Tech Block</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">AI & Robotics Laboratory</h3>
+        <p class="location-card-desc">High performance computing laboratory in Tech Block Ground Floor.</p>
+      </div>
+      <div class="location-card-footer">
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--royal-blue);">305m &bull; ~4 min walk</span>
+        <span class="btn btn-sm btn-outline"><i data-lucide="arrow-right"></i> Navigate</span>
+      </div>
+    </a>
+
+    <a href="{{ url_for('route_page') }}?start=gate_3&end=food_court" class="location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-facility">Food Court</span>
+        <span class="badge badge-block">Near Academic Block</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">Campus Food Court</h3>
+        <p class="location-card-desc">Multi-cuisine food court and cafeteria adjacent to Academic Block.</p>
+      </div>
+      <div class="location-card-footer">
+        <span style="font-size: 0.82rem; font-weight: 600; color: var(--royal-blue);">250m &bull; ~3 min walk</span>
+        <span class="btn btn-sm btn-outline"><i data-lucide="arrow-right"></i> Navigate</span>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Three Main Campus Blocks Showcase -->
+<div style="margin-bottom: 32px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+    <div>
+      <h2 class="card-title">
+        <i data-lucide="building-2" style="color: var(--royal-blue);"></i>
+        <span>Three Main Campus Blocks</span>
+      </h2>
+      <p class="card-subtitle">VGU features exactly three principal academic and administrative blocks.</p>
+    </div>
+    <a href="{{ url_for('campus_map') }}" class="btn btn-sm btn-secondary">View on Map</a>
+  </div>
+
+  <div class="locations-grid">
+    {% for block in blocks %}
+    <div class="glass-card location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-block">{{ block.name }}</span>
+        <span class="badge badge-facility">Core Building</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">{{ block.name }}</h3>
+        <p class="location-card-desc" style="-webkit-line-clamp: 3;">{{ block.description }}</p>
+        <div style="margin-top: 10px; font-size: 0.82rem; color: var(--gray-600);">
+          <strong>Facilities:</strong> {{ block.facilities }}
+        </div>
+      </div>
+      <div class="location-card-footer">
+        <a href="{{ url_for('location_detail', loc_id=block.id) }}" class="btn btn-sm btn-secondary">Details & Rooms</a>
+        <a href="{{ url_for('route_page') }}?start=gate_3&end={{ block.id }}" class="btn btn-sm btn-primary">
+          <i data-lucide="navigation"></i> Navigate
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Campus Facilities -->
+<div>
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+    <div>
+      <h2 class="card-title">
+        <i data-lucide="star" style="color: var(--warning);"></i>
+        <span>Key Campus Facilities</span>
+      </h2>
+      <p class="card-subtitle">Essential student resources, libraries, food courts, and laboratories.</p>
+    </div>
+    <a href="{{ url_for('search_page') }}?q=library" class="btn btn-sm btn-outline">Explore Libraries</a>
+  </div>
+
+  <div class="locations-grid">
+    {% for item in popular %}
+    <div class="glass-card location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-{{ item.category|lower }}">{{ item.category }}</span>
+        <span style="font-size: 0.75rem; color: var(--gray-500); font-weight: 500;">{{ item.block }}</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">{{ item.name }}</h3>
+        <p class="location-card-desc">{{ item.description }}</p>
+      </div>
+      <div class="location-card-footer">
+        <a href="{{ url_for('location_detail', loc_id=item.id) }}" class="btn btn-sm btn-secondary">Info & QR</a>
+        <a href="{{ url_for('route_page') }}?start=gate_3&end={{ item.id }}" class="btn btn-sm btn-outline">
+          <i data-lucide="corner-up-right"></i> Route
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

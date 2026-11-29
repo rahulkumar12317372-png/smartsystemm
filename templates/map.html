@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Interactive Campus Map - VGU Smart Campus Navigation{% endblock %}
+
+{% block content %}
+<!-- Map Header & Notice -->
+<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+  <div>
+    <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-navy); display: flex; align-items: center; gap: 10px;">
+      <i data-lucide="map" style="color: var(--royal-blue);"></i>
+      <span>VGU Interactive Campus Map</span>
+    </h1>
+    <p style="font-size: 0.85rem; color: var(--gray-500);">
+      Click any marker to view building details, explore Admin Block floors & rooms, or calculate routes.
+    </p>
+  </div>
+
+  <div style="display: flex; gap: 10px; align-items: center;">
+    <span class="sample-notice-badge" style="padding: 6px 12px; font-size: 0.8rem;">SAMPLE CAMPUS MAP DATA</span>
+    <a href="{{ url_for('route_page') }}" class="btn btn-primary btn-sm">
+      <i data-lucide="navigation"></i> Open Route Planner
+    </a>
+  </div>
+</div>
+
+<!-- Map Layout Container -->
+<div class="map-layout-container">
+  
+  <!-- Left Side Controls Panel -->
+  <aside class="map-sidebar-panel">
+    
+    <!-- Quick Search on Map -->
+    <div class="form-group">
+      <label class="form-label">
+        <i data-lucide="search" style="width: 14px; height: 14px;"></i>
+        <span>Locate Marker</span>
+      </label>
+      <input type="text" id="mapSearchInput" class="form-input" placeholder="Type location name or room number (e.g. 101)...">
+      <div id="mapSearchResults" style="max-height: 180px; overflow-y: auto; display: none; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: var(--white); margin-top: 4px;"></div>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div>
+      <label class="form-label">Filter Markers</label>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+        <button class="btn btn-sm btn-navy filter-btn active" data-filter="all">All ({{ locations|length }})</button>
+        <button class="btn btn-sm btn-secondary filter-btn" data-filter="Block">Blocks (3)</button>
+        <button class="btn btn-sm btn-secondary filter-btn" data-filter="Gate">Gates (3)</button>
+        <button class="btn btn-sm btn-secondary filter-btn" data-filter="Hostel">Hostels (6)</button>
+        <button class="btn btn-sm btn-secondary filter-btn" data-filter="Library">Libraries (2)</button>
+        <button class="btn btn-sm btn-secondary filter-btn" data-filter="Laboratory">Labs</button>
+        <button class="btn btn-sm btn-secondary filter-btn" data-filter="Room">Admin Rooms (32)</button>
+      </div>
+    </div>
+
+    <!-- Admin Block Floor Selector Widget -->
+    <div style="background-color: var(--ice-blue-light); border: 1px solid #BFD5F2; border-radius: var(--radius-md); padding: 14px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary-navy); display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="layers" style="width: 16px; height: 16px; color: var(--royal-blue);"></i>
+          <span>Admin Block Floors</span>
+        </span>
+        <span class="badge badge-block">32 Rooms</span>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--gray-600); margin-bottom: 10px;">
+        Select a floor to view and highlight its 8 rooms:
+      </p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+        <button class="btn btn-sm btn-secondary floor-selector-btn" data-floor="Ground Floor">Ground (001–008)</button>
+        <button class="btn btn-sm btn-secondary floor-selector-btn" data-floor="First Floor">1st Floor (101–108)</button>
+        <button class="btn btn-sm btn-secondary floor-selector-btn" data-floor="Second Floor">2nd Floor (201–208)</button>
+        <button class="btn btn-sm btn-secondary floor-selector-btn" data-floor="Third Floor">3rd Floor (301–308)</button>
+      </div>
+
+      <div id="floorRoomsList" style="margin-top: 10px; font-size: 0.78rem; display: none;"></div>
+    </div>
+
+    <!-- Selected Location Info Card -->
+    <div id="selectedLocationCard" class="glass-card" style="display: none; padding: 16px; border-left: 4px solid var(--royal-blue);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <span id="selectedLocCategory" class="badge badge-block"></span>
+        <button id="closeSelectedLoc" style="background: none; border: none; cursor: pointer; color: var(--gray-400);">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+      <h3 id="selectedLocName" style="font-size: 1.05rem; font-weight: 700; color: var(--primary-navy); margin-top: 6px;"></h3>
+      <div id="selectedLocBlock" style="font-size: 0.78rem; color: var(--gray-500); margin-bottom: 8px;"></div>
+      <p id="selectedLocDesc" style="font-size: 0.82rem; color: var(--gray-600); line-height: 1.4; margin-bottom: 12px;"></p>
+      
+      <div style="display: flex; gap: 6px;">
+        <a id="selectedLocRouteBtn" href="#" class="btn btn-sm btn-primary" style="flex: 1;">
+          <i data-lucide="navigation"></i> Route Here
+        </a>
+        <a id="selectedLocDetailBtn" href="#" class="btn btn-sm btn-secondary">
+          <i data-lucide="external-link"></i> Details
+        </a>
+      </div>
+    </div>
+
+    <!-- Campus Help Note -->
+    <div style="font-size: 0.76rem; color: var(--gray-500); line-height: 1.4; margin-top: auto; border-top: 1px solid var(--gray-200); padding-top: 12px;">
+      <i data-lucide="info" style="width: 14px; height: 14px; display: inline; vertical-align: middle;"></i>
+      Zoom in to view floor-level room markers. Blue dotted lines represent walkways and outdoor boulevards.
+    </div>
+
+  </aside>
+
+  <!-- Right Side Interactive Map Canvas Viewport -->
+  <div class="map-viewport-container">
+    <div id="campusMap"></div>
+
+    <!-- Map Overlay Controls -->
+    <div class="map-overlay-controls">
+      <button class="map-overlay-btn" id="btnResetView" title="Reset Map View">
+        <i data-lucide="maximize-2" style="width: 16px; height: 16px;"></i>
+        <span>Center View</span>
+      </button>
+      <button class="map-overlay-btn" id="btnToggleLabels" title="Toggle Marker Labels">
+        <i data-lucide="tag" style="width: 16px; height: 16px;"></i>
+        <span>Toggle Names</span>
+      </button>
+    </div>
+
+    <!-- Map Legend -->
+    <div class="map-legend-box">
+      <div style="font-weight: 700; color: var(--primary-navy); margin-bottom: 2px;">Campus Legend</div>
+      <div class="legend-item"><span class="legend-color" style="background: #101C3A;"></span> Three Main Blocks</div>
+      <div class="legend-item"><span class="legend-color" style="background: #D97706;"></span> Campus Gates (1, 2, 3)</div>
+      <div class="legend-item"><span class="legend-color" style="background: #BE185D;"></span> Hostels (6 Buildings)</div>
+      <div class="legend-item"><span class="legend-color" style="background: #4338CA;"></span> Libraries (Central & Tech)</div>
+      <div class="legend-item"><span class="legend-color" style="background: #059669;"></span> Food Court & Amenities</div>
+      <div class="legend-item"><span class="legend-color" style="background: #3157A4;"></span> Admin Rooms (4 Floors)</div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Pass initial server state to map script
+  window.CAMPUS_LOCATIONS = {{ locations|tojson }};
+  window.CAMPUS_PRESELECT_ID = "{{ selected_id or '' }}";
+  window.CAMPUS_START_ID = "{{ start_id or '' }}";
+</script>
+<script src="{{ url_for('static', filename='js/campus_map.js') }}"></script>
+{% endblock %}

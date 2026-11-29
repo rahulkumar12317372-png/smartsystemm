@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - VGU Smart Campus Navigation System{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 900px; margin: 0 auto; padding: 36px;">
+  <div style="text-align: center; margin-bottom: 32px;">
+    <div style="width: 64px; height: 64px; background: linear-gradient(135deg, var(--primary-navy), var(--royal-blue)); color: var(--white); border-radius: var(--radius-lg); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: var(--shadow-md);">
+      <i data-lucide="compass" style="width: 36px; height: 36px;"></i>
+    </div>
+    <h1 style="font-size: 2rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 8px;">
+      VGU Smart Campus Navigation System
+    </h1>
+    <p style="font-size: 1.05rem; color: var(--royal-blue); font-weight: 600;">
+      Vivekananda Global University (VGU), Jaipur, Rajasthan, India
+    </p>
+  </div>
+
+  <div style="font-size: 0.95rem; color: var(--gray-700); line-height: 1.7; display: flex; flex-direction: column; gap: 20px;">
+    
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 8px;">
+        Project Objective & Vision
+      </h2>
+      <p>
+        The <strong>VGU Smart Campus Navigation System</strong> is an intelligent digital orientation platform designed to streamline campus navigation for new students, parents, faculty members, visiting evaluators, and campus visitors. Navigating an expansive university campus with multi-storey academic structures, sprawling residential hostels, and multiple entry gates can be challenging.
+      </p>
+      <p style="margin-top: 10px;">
+        This system solves this challenge by providing an interactive schematic campus map, smart keyword & room-number search, shortest route calculation powered by <strong>Dijkstra's Algorithm</strong>, and turn-by-turn multilingual voice guidance.
+      </p>
+    </div>
+
+    <!-- Key Architecture Highlights -->
+    <div style="background-color: var(--ice-blue-light); border: 1px solid #BFD5F2; border-radius: var(--radius-md); padding: 20px;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 12px;">
+        Core Structural Specifications
+      </h3>
+      <ul style="list-style-type: disc; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;">
+        <li><strong>Three Main Campus Blocks:</strong> Admin Block, Academic Block, and Tech Block.</li>
+        <li><strong>Admin Block (4 Floors, 32 Rooms):</strong> Ground Floor (001–008), First Floor (101–108), Second Floor (201–208), and Third Floor (301–308) with Computer Labs, Staff Room, and Seminar Hall.</li>
+        <li><strong>Campus Libraries:</strong> Central Library (near Academic Block) and Tech Block Library.</li>
+        <li><strong>Food Court:</strong> University cafeteria & dining complex adjacent to Academic Block.</li>
+        <li><strong>Six Residential Hostels:</strong> 3 Girls Hostels (Gargie 1, Gargie 2, Soni Devi) and 3 Boys Hostels (Singar 1, Singar 2, Narayna).</li>
+        <li><strong>Three Campus Gates:</strong> Gate 1, Gate 2, and Main Gate 3 (primary entrance).</li>
+        <li><strong>Multilingual Voice Guidance:</strong> Browser SpeechSynthesis supporting English, Hindi, and natural Hinglish.</li>
+        <li><strong>Physical Location QR Codes:</strong> Printable and scannable QR markers for every classroom and facility.</li>
+      </ul>
+    </div>
+
+    <!-- Sample Data Notice -->
+    <div class="sample-notice-banner">
+      <div>
+        <span class="sample-notice-badge">ACADEMIC DEMO</span>
+        <span style="margin-left: 8px;"><strong>Note:</strong> Exact VGU campus geographic coordinates and indoor room placements are modeled with schematic sample positions for college project demonstration purposes.</span>
+      </div>
+    </div>
+
+    <!-- Tech Stack Summary -->
+    <div>
+      <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 12px;">
+        Technology Stack
+      </h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+        <div style="background: var(--gray-50); border: 1px solid var(--gray-200); padding: 14px; border-radius: var(--radius-md);">
+          <strong style="color: var(--royal-blue);"><i data-lucide="server" style="width: 14px; height: 14px; display: inline;"></i> Backend:</strong>
+          <div style="font-size: 0.85rem; color: var(--gray-600); margin-top: 4px;">Python 3.12, Flask, REST APIs</div>
+        </div>
+        <div style="background: var(--gray-50); border: 1px solid var(--gray-200); padding: 14px; border-radius: var(--radius-md);">
+          <strong style="color: var(--royal-blue);"><i data-lucide="database" style="width: 14px; height: 14px; display: inline;"></i> Database:</strong>
+          <div style="font-size: 0.85rem; color: var(--gray-600); margin-top: 4px;">SQLite (Locations, Edges, History)</div>
+        </div>
+        <div style="background: var(--gray-50); border: 1px solid var(--gray-200); padding: 14px; border-radius: var(--radius-md);">
+          <strong style="color: var(--royal-blue);"><i data-lucide="code" style="width: 14px; height: 14px; display: inline;"></i> Algorithm:</strong>
+          <div style="font-size: 0.85rem; color: var(--gray-600); margin-top: 4px;">Dijkstra Shortest Path (Priority Queue)</div>
+        </div>
+        <div style="background: var(--gray-50); border: 1px solid var(--gray-200); padding: 14px; border-radius: var(--radius-md);">
+          <strong style="color: var(--royal-blue);"><i data-lucide="monitor" style="width: 14px; height: 14px; display: inline;"></i> Frontend:</strong>
+          <div style="font-size: 0.85rem; color: var(--gray-600); margin-top: 4px;">HTML5, CSS3, JS, Leaflet, Lucide</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

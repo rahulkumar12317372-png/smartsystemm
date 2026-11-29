@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Contact - VGU Smart Campus Navigation System{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 900px; margin: 0 auto; padding: 36px;">
+  <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--primary-navy); margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+    <i data-lucide="help-circle" style="color: var(--royal-blue);"></i>
+    <span>Campus Navigation Help & Guidelines</span>
+  </h1>
+  <p style="font-size: 0.9rem; color: var(--gray-500); margin-bottom: 24px;">
+    Helpful instructions on utilizing the navigation tools, audio guidance, and finding support at Vivekananda Global University.
+  </p>
+
+  <!-- Navigation Guidelines Grid -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px;">
+    
+    <div style="background-color: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="map-pin" style="color: var(--royal-blue); width: 18px; height: 18px;"></i>
+        <span>How to Navigate to Rooms</span>
+      </h3>
+      <ol style="font-size: 0.88rem; color: var(--gray-700); padding-left: 20px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px;">
+        <li>Go to <strong>Route Navigation</strong> or click any marker on the <strong>Campus Map</strong>.</li>
+        <li>Select your current entry point (e.g. <strong>Main Gate 3</strong>).</li>
+        <li>Select your destination room number (e.g. <strong>101</strong> for Dean Academics or <strong>201</strong> for Faculty Suite).</li>
+        <li>Click <strong>Find Route</strong> to view the optimal path, walking distance, and estimated time.</li>
+      </ol>
+    </div>
+
+    <div style="background-color: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 20px;">
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+        <i data-lucide="volume-2" style="color: var(--royal-blue); width: 18px; height: 18px;"></i>
+        <span>Using Multilingual Voice Guidance</span>
+      </h3>
+      <ol style="font-size: 0.88rem; color: var(--gray-700); padding-left: 20px; line-height: 1.6; display: flex; flex-direction: column; gap: 6px;">
+        <li>After calculating a route, choose your preferred language: <strong>Hinglish (Default)</strong>, <strong>English</strong>, or <strong>हिंदी</strong>.</li>
+        <li>Click <strong>Play Voice</strong> to hear directions read aloud through your browser.</li>
+        <li>Click <strong>Stop Voice</strong> at any moment to cancel speech immediately.</li>
+      </ol>
+    </div>
+
+  </div>
+
+  <!-- Contact Information Box -->
+  <div style="background: linear-gradient(135deg, var(--ice-blue-light), #EAF2FC); border: 1px solid #BFD5F2; border-radius: var(--radius-lg); padding: 24px;">
+    <h2 style="font-size: 1.2rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 14px;">
+      Vivekananda Global University (VGU) Contact Information
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; font-size: 0.88rem; color: var(--gray-700);">
+      <div>
+        <strong style="color: var(--primary-navy); display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="map-pin" style="width: 16px; height: 16px; color: var(--royal-blue);"></i> Campus Address:
+        </strong>
+        <p style="margin-top: 4px;">Sector 36, NRI Road, Jagatpura, Jaipur, Rajasthan 303012, India.</p>
+      </div>
+
+      <div>
+        <strong style="color: var(--primary-navy); display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="phone" style="width: 16px; height: 16px; color: var(--royal-blue);"></i> Helpdesk Phone:
+        </strong>
+        <p style="margin-top: 4px;">+91 141 312 0100 / Toll Free: 1800-3-131415</p>
+      </div>
+
+      <div>
+        <strong style="color: var(--primary-navy); display: flex; align-items: center; gap: 6px;">
+          <i data-lucide="mail" style="width: 16px; height: 16px; color: var(--royal-blue);"></i> Email Address:
+        </strong>
+        <p style="margin-top: 4px;">info@vgu.ac.in / admissions@vgu.ac.in</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

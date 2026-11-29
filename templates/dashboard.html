@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - VGU Smart Campus Navigation{% endblock %}
+
+{% block content %}
+<!-- Welcome Banner -->
+<div class="glass-card" style="background: linear-gradient(135deg, var(--primary-navy), #1D3461); color: var(--white); margin-bottom: 24px; position: relative; overflow: hidden;">
+  <div style="position: relative; z-index: 2;">
+    <span class="badge" style="background: rgba(255,255,255,0.15); color: var(--ice-blue); margin-bottom: 12px;">
+      <i data-lucide="user"></i> Student & Visitor Portal
+    </span>
+    <h1 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 8px;">Welcome to VGU Campus Navigator</h1>
+    <p style="color: #DCE8F8; max-width: 650px; font-size: 0.95rem; line-height: 1.5;">
+      Quickly discover your lecture halls, administrative cells, Central & Tech Libraries, and student residential quarters with real-time route calculations and audio assistance.
+    </p>
+
+    <!-- Quick Search Input -->
+    <form action="{{ url_for('search_page') }}" method="GET" style="margin-top: 20px; max-width: 500px; display: flex; gap: 8px;">
+      <input type="text" name="q" class="form-input" style="background: var(--white); border-radius: var(--radius-md);" placeholder="Quick search: 101, Central Library, Gargie 1...">
+      <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Find Location</button>
+    </form>
+  </div>
+</div>
+
+<!-- Recent Searches & Navigation Shortcuts Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+  
+  <!-- Recently Searched Locations -->
+  <div class="glass-card">
+    <h2 class="card-title">
+      <i data-lucide="history" style="color: var(--royal-blue);"></i>
+      <span>Recently Searched Locations</span>
+    </h2>
+    <p class="card-subtitle">Quick access to campus queries and visited destinations.</p>
+
+    {% if recent %}
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;">
+        {% for query in recent %}
+          <a href="{{ url_for('search_page') }}?q={{ query }}" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">
+            <i data-lucide="search" style="width: 14px; height: 14px;"></i>
+            <span>{{ query }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div style="background-color: var(--gray-50); border: 1px dashed var(--gray-300); border-radius: var(--radius-md); padding: 20px; text-align: center; color: var(--gray-500); font-size: 0.88rem;">
+        No recent searches yet. Search any room or facility above!
+      </div>
+    {% endif %}
+
+    <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--gray-100); display: flex; gap: 8px;">
+      <a href="{{ url_for('search_page') }}?q=101" class="btn btn-sm btn-outline">Search Room 101</a>
+      <a href="{{ url_for('search_page') }}?q=Library" class="btn btn-sm btn-outline">Find Libraries</a>
+      <a href="{{ url_for('search_page') }}?q=Hostel" class="btn btn-sm btn-outline">All Hostels</a>
+    </div>
+  </div>
+
+  <!-- Navigation Shortcuts -->
+  <div class="glass-card">
+    <h2 class="card-title">
+      <i data-lucide="compass" style="color: var(--warning);"></i>
+      <span>Quick Campus Shortcuts</span>
+    </h2>
+    <p class="card-subtitle">Fast routing links from Main Gate 3.</p>
+
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a href="{{ url_for('route_page') }}?start=gate_3&end=admin_room_001" class="btn btn-secondary" style="justify-content: space-between;">
+        <span style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="file-text" style="color: var(--royal-blue);"></i>
+          <strong>Admissions Office (Room 001)</strong>
+        </span>
+        <span class="badge badge-block">Ground Fl &bull; 165m</span>
+      </a>
+
+      <a href="{{ url_for('route_page') }}?start=gate_3&end=admin_room_105" class="btn btn-secondary" style="justify-content: space-between;">
+        <span style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="briefcase" style="color: var(--royal-blue);"></i>
+          <strong>Training & Placement Cell (105)</strong>
+        </span>
+        <span class="badge badge-block">1st Fl &bull; 185m</span>
+      </a>
+
+      <a href="{{ url_for('route_page') }}?start=gate_3&end=central_library" class="btn btn-secondary" style="justify-content: space-between;">
+        <span style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="book-open" style="color: var(--royal-blue);"></i>
+          <strong>Central Library & Reading Hall</strong>
+        </span>
+        <span class="badge badge-library">Near Acad &bull; 325m</span>
+      </a>
+
+      <a href="{{ url_for('route_page') }}?start=gate_3&end=food_court" class="btn btn-secondary" style="justify-content: space-between;">
+        <span style="display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="coffee" style="color: var(--royal-blue);"></i>
+          <strong>University Food Court</strong>
+        </span>
+        <span class="badge badge-facility">Near Acad &bull; 250m</span>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Popular Destinations Grid -->
+<div style="margin-bottom: 32px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+    <div>
+      <h2 class="card-title">
+        <i data-lucide="trending-up" style="color: var(--success);"></i>
+        <span>Popular Campus Destinations</span>
+      </h2>
+      <p class="card-subtitle">Frequently visited offices, labs, and activity areas.</p>
+    </div>
+    <a href="{{ url_for('campus_map') }}" class="btn btn-sm btn-outline">Explore on Map</a>
+  </div>
+
+  <div class="locations-grid">
+    {% for item in popular %}
+    <div class="glass-card location-item-card">
+      <div class="location-card-header">
+        <span class="badge badge-{{ item.category|lower }}">{{ item.category }}</span>
+        <span style="font-size: 0.75rem; color: var(--gray-500); font-weight: 600;">{{ item.block }}</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">{{ item.name }}</h3>
+        <p class="location-card-desc">{{ item.description }}</p>
+      </div>
+      <div class="location-card-footer">
+        <a href="{{ url_for('location_detail', loc_id=item.id) }}" class="btn btn-sm btn-secondary">Details</a>
+        <a href="{{ url_for('route_page') }}?start=gate_3&end={{ item.id }}" class="btn btn-sm btn-primary">
+          <i data-lucide="navigation"></i> Route
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

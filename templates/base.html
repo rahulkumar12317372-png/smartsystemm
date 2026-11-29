@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}VGU Smart Campus Navigation System{% endblock %} | Vivekananda Global University</title>
+  
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Custom Design System -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">
+          <i data-lucide="compass"></i>
+        </div>
+        <div class="sidebar-brand">
+          <span class="brand-title">VGU NAVIGATOR</span>
+          <span class="brand-subtitle">Smart Campus System</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-section-title">Main Navigation</span>
+        <a href="{{ url_for('home') }}" class="nav-item {% if active_page == 'home' %}active{% endif %}">
+          <i data-lucide="home"></i>
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Student Dashboard</span>
+        </a>
+        <a href="{{ url_for('campus_map') }}" class="nav-item {% if active_page == 'map' %}active{% endif %}">
+          <i data-lucide="map-pin"></i>
+          <span>Campus Map</span>
+          <span class="nav-badge">Interactive</span>
+        </a>
+        <a href="{{ url_for('route_page') }}" class="nav-item {% if active_page == 'routes' %}active{% endif %}">
+          <i data-lucide="navigation"></i>
+          <span>Route & Voice</span>
+        </a>
+        <a href="{{ url_for('search_page') }}" class="nav-item {% if active_page == 'search' %}active{% endif %}">
+          <i data-lucide="search"></i>
+          <span>Location Search</span>
+        </a>
+
+        <span class="nav-section-title">Campus Hubs</span>
+        <a href="{{ url_for('hostels_page') }}" class="nav-item {% if active_page == 'hostels' %}active{% endif %}">
+          <i data-lucide="home-check"></i>
+          <span>Hostels Directory</span>
+          <span class="nav-badge">6 Hostels</span>
+        </a>
+        <a href="{{ url_for('campus_map') }}?select=admin_block" class="nav-item">
+          <i data-lucide="building-2"></i>
+          <span>Admin Block (4 Floors)</span>
+        </a>
+        <a href="{{ url_for('campus_map') }}?select=academic_block" class="nav-item">
+          <i data-lucide="graduation-cap"></i>
+          <span>Academic Block</span>
+        </a>
+        <a href="{{ url_for('campus_map') }}?select=tech_block" class="nav-item">
+          <i data-lucide="cpu"></i>
+          <span>Tech Block</span>
+        </a>
+
+        <span class="nav-section-title">Information</span>
+        <a href="{{ url_for('about') }}" class="nav-item {% if active_page == 'about' %}active{% endif %}">
+          <i data-lucide="info"></i>
+          <span>About Us</span>
+        </a>
+        <a href="{{ url_for('contact') }}" class="nav-item {% if active_page == 'contact' %}active{% endif %}">
+          <i data-lucide="help-circle"></i>
+          <span>Help & Guidelines</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="campus-pill">
+          <span class="status-dot"></span>
+          <span>VGU Jaipur, Sector 36 NRI</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <main class="app-main">
+      <!-- Topbar -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          
+          <form action="{{ url_for('search_page') }}" method="GET" class="topbar-search-form">
+            <i data-lucide="search" class="topbar-search-icon"></i>
+            <input type="text" name="q" class="topbar-search-input" placeholder="Search rooms (101), libraries, hostels, labs..." aria-label="Search campus">
+          </form>
+        </div>
+
+        <div class="topbar-right">
+          <span class="topbar-badge">
+            <i data-lucide="map"></i>
+            <span>SAMPLE CAMPUS MAP DATA</span>
+          </span>
+          <a href="{{ url_for('route_page') }}" class="topbar-btn">
+            <i data-lucide="navigation-2"></i>
+            <span>Start Navigating</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <div class="content-body">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Shared App JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  {% block extra_scripts %}{% endblock %}
+
+  <script>
+    // Initialize Lucide icons
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

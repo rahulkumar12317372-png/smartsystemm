@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Location Search - VGU Smart Campus Navigation{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+  <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-navy); display: flex; align-items: center; gap: 10px;">
+    <i data-lucide="search" style="color: var(--royal-blue);"></i>
+    <span>Smart Campus Location Search</span>
+  </h1>
+  <p style="font-size: 0.85rem; color: var(--gray-500);">
+    Find any lecture hall, Admin Block room (001–308), laboratory, faculty staff room, library, hostel, or campus gate instantly.
+  </p>
+</div>
+
+<!-- Search Input Card -->
+<div class="glass-card" style="margin-bottom: 28px;">
+  <form action="{{ url_for('search_page') }}" method="GET" style="display: flex; gap: 10px;">
+    <div style="position: relative; flex: 1;">
+      <i data-lucide="search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-400);"></i>
+      <input type="text" name="q" id="mainSearchInput" value="{{ query }}" class="form-input" style="padding-left: 42px; font-size: 1.05rem;" placeholder="Search room (101), Admin Block, Central Library, Gargie Hostel..." autofocus required>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg">Search</button>
+    {% if query %}
+      <a href="{{ url_for('search_page') }}" class="btn btn-secondary btn-lg">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Popular Search Tags -->
+  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 16px;">
+    <span style="font-size: 0.8rem; font-weight: 600; color: var(--gray-500);">Try searching:</span>
+    <a href="{{ url_for('search_page') }}?q=101" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">101</a>
+    <a href="{{ url_for('search_page') }}?q=201" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">201</a>
+    <a href="{{ url_for('search_page') }}?q=Library" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Library</a>
+    <a href="{{ url_for('search_page') }}?q=Hostel" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Hostel</a>
+    <a href="{{ url_for('search_page') }}?q=Admin+Block" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Admin Block</a>
+    <a href="{{ url_for('search_page') }}?q=Food+Court" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Food Court</a>
+    <a href="{{ url_for('search_page') }}?q=Seminar+Hall" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Seminar Hall</a>
+    <a href="{{ url_for('search_page') }}?q=Staff+Room" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Staff Room</a>
+    <a href="{{ url_for('search_page') }}?q=Gate" class="btn btn-sm btn-secondary" style="border-radius: var(--radius-full);">Gate</a>
+  </div>
+</div>
+
+<!-- Search Results Section -->
+{% if query %}
+  <div style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+    <h2 style="font-size: 1.2rem; font-weight: 700; color: var(--primary-navy);">
+      Search Results for "{{ query }}"
+      <span class="badge badge-block" style="font-size: 0.8rem; vertical-align: middle; margin-left: 8px;">{{ results|length }} matches found</span>
+    </h2>
+  </div>
+
+  {% if results %}
+    <div class="locations-grid">
+      {% for loc in results %}
+      <div class="glass-card location-item-card">
+        <div class="location-card-header">
+          <span class="badge badge-{{ loc.category|lower }}">{{ loc.category }}</span>
+          {% if loc.room_number %}
+            <span class="badge badge-room">Room {{ loc.room_number }}</span>
+          {% endif %}
+        </div>
+        <div>
+          <h3 class="location-card-name">{{ loc.name }}</h3>
+          <div class="location-card-block">
+            <i data-lucide="building" style="width: 14px; height: 14px;"></i>
+            <span>{{ loc.block }}{% if loc.floor %} &bull; {{ loc.floor }}{% endif %}</span>
+          </div>
+          <p class="location-card-desc" style="margin-top: 8px;">{{ loc.description }}</p>
+          {% if loc.facilities %}
+            <div style="font-size: 0.75rem; color: var(--gray-500); margin-top: 6px;">
+              <strong>Facilities:</strong> {{ loc.facilities }}
+            </div>
+          {% endif %}
+        </div>
+        <div class="location-card-footer">
+          <a href="{{ url_for('location_detail', loc_id=loc.id) }}" class="btn btn-sm btn-secondary">
+            <i data-lucide="info"></i> Details & QR
+          </a>
+          <a href="{{ url_for('route_page') }}?start=gate_3&end={{ loc.id }}" class="btn btn-sm btn-primary">
+            <i data-lucide="navigation"></i> Route from Gate 3
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <!-- Useful Empty State -->
+    <div class="glass-card" style="text-align: center; padding: 48px 24px;">
+      <div style="width: 60px; height: 60px; background-color: var(--ice-blue); color: var(--royal-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+        <i data-lucide="search-x" style="width: 32px; height: 32px;"></i>
+      </div>
+      <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 8px;">No Campus Locations Found</h3>
+      <p style="color: var(--gray-500); max-width: 500px; margin: 0 auto 20px; font-size: 0.92rem; line-height: 1.5;">
+        We could not find any locations matching "<strong>{{ query }}</strong>". Check your spelling or try searching by room number (e.g., <strong>101</strong>, <strong>205</strong>), building name (<strong>Admin Block</strong>), or category (<strong>Hostel</strong>, <strong>Library</strong>).
+      </p>
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <a href="{{ url_for('campus_map') }}" class="btn btn-primary">Open Interactive Map</a>
+        <a href="{{ url_for('search_page') }}" class="btn btn-secondary">View All Locations</a>
+      </div>
+    </div>
+  {% endif %}
+
+{% else %}
+
+  <!-- Initial State when no query is submitted -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    
+    <!-- Recent Searches -->
+    <div class="glass-card">
+      <h3 class="card-title">
+        <i data-lucide="history" style="color: var(--royal-blue);"></i>
+        <span>Recent Searches</span>
+      </h3>
+      {% if recent %}
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px;">
+          {% for r in recent %}
+            <a href="{{ url_for('search_page') }}?q={{ r }}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background-color: var(--gray-50); border-radius: var(--radius-md); border: 1px solid var(--gray-200); color: var(--gray-700);">
+              <span style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="search" style="width: 14px; height: 14px; color: var(--gray-400);"></i>
+                <strong>{{ r }}</strong>
+              </span>
+              <i data-lucide="arrow-right" style="width: 14px; height: 14px; color: var(--gray-400);"></i>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="font-size: 0.85rem; color: var(--gray-500); margin-top: 8px;">
+          Your recent campus searches will appear here.
+        </p>
+      {% endif %}
+    </div>
+
+    <!-- Campus Category Shortcuts -->
+    <div class="glass-card">
+      <h3 class="card-title">
+        <i data-lucide="grid" style="color: var(--royal-blue);"></i>
+        <span>Explore by Category</span>
+      </h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+        <a href="{{ url_for('search_page') }}?q=Room" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i data-lucide="door-closed" style="color: var(--royal-blue);"></i> Admin Rooms
+        </a>
+        <a href="{{ url_for('search_page') }}?q=Hostel" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i data-lucide="home" style="color: #BE185D;"></i> Hostels (6)
+        </a>
+        <a href="{{ url_for('search_page') }}?q=Library" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i data-lucide="book-open" style="color: #4338CA;"></i> Libraries (2)
+        </a>
+        <a href="{{ url_for('search_page') }}?q=Laboratory" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i data-lucide="flask-conical" style="color: #6D28D9;"></i> Laboratories
+        </a>
+        <a href="{{ url_for('search_page') }}?q=Staff+Room" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i data-lucide="users" style="color: var(--warning);"></i> Staff Rooms
+        </a>
+        <a href="{{ url_for('search_page') }}?q=Gate" class="btn btn-secondary" style="justify-content: flex-start;">
+          <i data-lucide="door-open" style="color: #B45309;"></i> Campus Gates (3)
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+{% endif %}
+{% endblock %}

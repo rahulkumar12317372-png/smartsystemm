@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Campus Hostels Directory - VGU Smart Campus Navigation{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+  <span class="badge badge-hostel" style="margin-bottom: 8px;">Residential Life</span>
+  <h1 style="font-size: 1.8rem; font-weight: 800; color: var(--primary-navy); display: flex; align-items: center; gap: 10px;">
+    <i data-lucide="home" style="color: #BE185D;"></i>
+    <span>VGU Student Hostels Directory</span>
+  </h1>
+  <p style="font-size: 0.88rem; color: var(--gray-500);">
+    Comprehensive guide and navigation routes to all 6 residential student hostels (3 Girls Hostels and 3 Boys Hostels) at Vivekananda Global University.
+  </p>
+</div>
+
+<!-- Girls Hostels Section -->
+<div style="margin-bottom: 36px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 2px solid #FCE7F3; padding-bottom: 8px;">
+    <h2 style="font-size: 1.3rem; font-weight: 700; color: #BE185D; display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="user-check"></i>
+      <span>Girls Hostels (3 Hostels)</span>
+    </h2>
+    <span class="badge" style="background-color: #FCE7F3; color: #BE185D; font-weight: 700;">North-West Campus</span>
+  </div>
+
+  <div class="locations-grid">
+    {% for hostel in girls_hostels %}
+    <div class="glass-card location-item-card" style="border-top: 4px solid #BE185D;">
+      <div class="location-card-header">
+        <span class="badge" style="background-color: #FCE7F3; color: #BE185D;">Girls Residence</span>
+        <span class="badge badge-facility">24x7 Security</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">{{ hostel.name }}</h3>
+        <p class="location-card-desc">{{ hostel.description }}</p>
+        <div style="margin-top: 10px; font-size: 0.8rem; color: var(--gray-600);">
+          <strong>Facilities:</strong> {{ hostel.facilities }}
+        </div>
+      </div>
+      <div class="location-card-footer">
+        <a href="{{ url_for('location_detail', loc_id=hostel.id) }}" class="btn btn-sm btn-secondary">Details & QR</a>
+        <a href="{{ url_for('route_page') }}?start=gate_3&end={{ hostel.id }}" class="btn btn-sm btn-primary">
+          <i data-lucide="navigation"></i> Route
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Boys Hostels Section -->
+<div>
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border-bottom: 2px solid #DBEAFE; padding-bottom: 8px;">
+    <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--royal-blue); display: flex; align-items: center; gap: 8px;">
+      <i data-lucide="user-check"></i>
+      <span>Boys Hostels (3 Hostels)</span>
+    </h2>
+    <span class="badge" style="background-color: #DBEAFE; color: var(--royal-blue); font-weight: 700;">North-East Campus</span>
+  </div>
+
+  <div class="locations-grid">
+    {% for hostel in boys_hostels %}
+    <div class="glass-card location-item-card" style="border-top: 4px solid var(--royal-blue);">
+      <div class="location-card-header">
+        <span class="badge" style="background-color: #DBEAFE; color: var(--royal-blue);">Boys Residence</span>
+        <span class="badge badge-facility">Sports Ground</span>
+      </div>
+      <div>
+        <h3 class="location-card-name">{{ hostel.name }}</h3>
+        <p class="location-card-desc">{{ hostel.description }}</p>
+        <div style="margin-top: 10px; font-size: 0.8rem; color: var(--gray-600);">
+          <strong>Facilities:</strong> {{ hostel.facilities }}
+        </div>
+      </div>
+      <div class="location-card-footer">
+        <a href="{{ url_for('location_detail', loc_id=hostel.id) }}" class="btn btn-sm btn-secondary">Details & QR</a>
+        <a href="{{ url_for('route_page') }}?start=gate_3&end={{ hostel.id }}" class="btn btn-sm btn-primary">
+          <i data-lucide="navigation"></i> Route
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

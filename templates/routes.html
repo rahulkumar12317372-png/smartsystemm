@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Route Navigation & Multilingual Voice Guidance - VGU Navigator{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+  <h1 style="font-size: 1.6rem; font-weight: 800; color: var(--primary-navy); display: flex; align-items: center; gap: 10px;">
+    <i data-lucide="navigation" style="color: var(--royal-blue);"></i>
+    <span>Shortest Route Navigation & Voice Guidance</span>
+  </h1>
+  <p style="font-size: 0.85rem; color: var(--gray-500);">
+    Select any starting location and destination on campus to compute the Dijkstra shortest route with turn-by-turn spoken directions in English, Hindi, and Hinglish.
+  </p>
+</div>
+
+<!-- Route Selector Form Box -->
+<div class="route-navigator-box">
+  <form id="routeForm" class="route-form-grid">
+    
+    <!-- Starting Point -->
+    <div class="form-group">
+      <label class="form-label" for="startLocationSelect">
+        <i data-lucide="map-pin" style="color: var(--success); width: 14px; height: 14px; display: inline;"></i>
+        <span>Starting Location (From)</span>
+      </label>
+      <select id="startLocationSelect" name="start" class="form-select" required>
+        <option value="">-- Choose Starting Point --</option>
+        <optgroup label="Campus Gates">
+          {% for loc in locations if loc.category == 'Gate' %}
+            <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Main Blocks">
+          {% for loc in locations if loc.is_main_block == 1 %}
+            <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Hostels (Girls & Boys)">
+          {% for loc in locations if loc.category == 'Hostel' %}
+            <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Libraries & Amenities">
+          {% for loc in locations if loc.category in ['Library', 'Food Court'] %}
+            <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Admin Block Rooms (4 Floors)">
+          {% for loc in locations if loc.category == 'Room' %}
+            <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>{{ loc.name }} ({{ loc.floor }})</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="All Other Campus Locations">
+          {% for loc in locations if loc.category not in ['Gate', 'Block', 'Hostel', 'Library', 'Food Court', 'Room'] %}
+            <option value="{{ loc.id }}" {% if loc.id == start_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Destination -->
+    <div class="form-group">
+      <label class="form-label" for="endLocationSelect">
+        <i data-lucide="flag" style="color: var(--danger); width: 14px; height: 14px; display: inline;"></i>
+        <span>Destination (To)</span>
+      </label>
+      <select id="endLocationSelect" name="end" class="form-select" required>
+        <option value="">-- Choose Destination --</option>
+        <optgroup label="Admin Block Rooms (32 Rooms)">
+          {% for loc in locations if loc.category == 'Room' %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }} ({{ loc.floor }})</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Libraries">
+          {% for loc in locations if loc.category == 'Library' %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Food Court & Student Amenities">
+          {% for loc in locations if loc.category == 'Food Court' %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Main Blocks">
+          {% for loc in locations if loc.is_main_block == 1 %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Hostels (Girls & Boys)">
+          {% for loc in locations if loc.category == 'Hostel' %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Laboratories & Staff Rooms">
+          {% for loc in locations if loc.category in ['Laboratory', 'Staff Room', 'Seminar Hall', 'Department'] %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+        <optgroup label="Campus Gates">
+          {% for loc in locations if loc.category == 'Gate' %}
+            <option value="{{ loc.id }}" {% if loc.id == end_id %}selected{% endif %}>{{ loc.name }}</option>
+          {% endfor %}
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Actions -->
+    <div>
+      <button type="submit" id="btnCalculateRoute" class="btn btn-primary" style="width: 100%;">
+        <i data-lucide="navigation"></i>
+        <span>Find Route</span>
+      </button>
+    </div>
+
+    <div>
+      <button type="button" id="btnClearRoute" class="btn btn-secondary" style="width: 100%;">
+        <i data-lucide="rotate-ccw"></i>
+        <span>Clear</span>
+      </button>
+    </div>
+
+  </form>
+
+  <!-- Route Summary Bar (Appears after computation) -->
+  <div id="routeSummaryBar" class="route-summary-bar" style="display: none;">
+    <div style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
+      <div class="route-stat-item">
+        <div class="route-stat-icon">
+          <i data-lucide="footprints"></i>
+        </div>
+        <div>
+          <div style="font-size: 0.72rem; color: var(--gray-500); text-transform: uppercase; font-weight: 600;">Distance</div>
+          <div id="routeDistanceVal" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-navy);">-</div>
+        </div>
+      </div>
+
+      <div class="route-stat-item">
+        <div class="route-stat-icon" style="background-color: var(--success);">
+          <i data-lucide="clock"></i>
+        </div>
+        <div>
+          <div style="font-size: 0.72rem; color: var(--gray-500); text-transform: uppercase; font-weight: 600;">Walking Time</div>
+          <div id="routeTimeVal" style="font-size: 1.25rem; font-weight: 800; color: var(--primary-navy);">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Guidance Controls -->
+    <div class="voice-controls-bar">
+      <!-- Language Picker -->
+      <div class="lang-selector-group">
+        <button type="button" class="lang-btn active" data-lang="hinglish" id="btnLangHinglish">Hinglish</button>
+        <button type="button" class="lang-btn" data-lang="en" id="btnLangEn">English</button>
+        <button type="button" class="lang-btn" data-lang="hi" id="btnLangHi">हिंदी</button>
+      </div>
+
+      <button type="button" id="btnStartVoice" class="btn btn-primary btn-sm">
+        <i data-lucide="volume-2"></i>
+        <span>Play Voice</span>
+      </button>
+
+      <button type="button" id="btnStopVoice" class="btn btn-secondary btn-sm" style="display: none; background-color: #FEE2E2; color: #DC2626; border-color: #FCA5A5;">
+        <i data-lucide="volume-x"></i>
+        <span>Stop Voice</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Route Error / Same Location Feedback -->
+<div id="routeAlertBox" style="display: none; margin-bottom: 24px;"></div>
+
+<!-- Route Layout: Map Visualizer & Step-by-Step Instructions -->
+<div style="display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start;">
+  
+  <!-- Left: Visual Map Route Path -->
+  <div class="glass-card" style="padding: 16px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="font-size: 1rem; font-weight: 700; color: var(--primary-navy); display: flex; align-items: center; gap: 6px;">
+        <i data-lucide="map-pin" style="color: var(--royal-blue); width: 16px; height: 16px;"></i>
+        <span>Visual Route Path</span>
+      </h3>
+      <span class="sample-notice-badge">SAMPLE CAMPUS MAP DATA</span>
+    </div>
+    
+    <div style="height: 480px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--gray-200);">
+      <div id="routeMap" style="width: 100%; height: 100%;"></div>
+    </div>
+  </div>
+
+  <!-- Right: Turn-by-Turn Spoken Instructions -->
+  <div class="glass-card" style="padding: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="font-size: 1rem; font-weight: 700; color: var(--primary-navy); display: flex; align-items: center; gap: 6px;">
+        <i data-lucide="list-ordered" style="color: var(--royal-blue); width: 16px; height: 16px;"></i>
+        <span>Turn-by-Turn Steps</span>
+      </h3>
+      <span id="stepCountBadge" class="badge badge-block">0 Steps</span>
+    </div>
+
+    <!-- Active Voice Transcript Box -->
+    <div id="voiceTranscriptBox" style="display: none; background-color: var(--ice-blue-light); border: 1px solid #BFD5F2; border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px;">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; color: var(--royal-blue); margin-bottom: 4px;">
+        <i data-lucide="mic" style="width: 14px; height: 14px;"></i>
+        <span id="voiceLanguageLabel">Voice Speaking (Hinglish):</span>
+      </div>
+      <p id="voiceTranscriptText" style="font-size: 0.85rem; color: var(--primary-navy); font-weight: 500; line-height: 1.4;"></p>
+    </div>
+
+    <!-- Instructions List Container -->
+    <div id="instructionsContainer" style="max-height: 420px; overflow-y: auto;">
+      <div id="instructionsPlaceholder" style="text-align: center; color: var(--gray-400); padding: 40px 10px; font-size: 0.88rem;">
+        <i data-lucide="navigation" style="width: 32px; height: 32px; margin-bottom: 8px; opacity: 0.5;"></i>
+        <p>Select starting point and destination above, then click <strong>Find Route</strong> to generate step-by-step navigation instructions.</p>
+      </div>
+
+      <ol id="instructionsList" class="step-instructions-list" style="display: none;"></ol>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  window.CAMPUS_LOCATIONS = {{ locations|tojson }};
+  window.INITIAL_START_ID = "{{ start_id }}";
+  window.INITIAL_END_ID = "{{ end_id }}";
+</script>
+<script src="{{ url_for('static', filename='js/voice_navigation.js') }}"></script>
+{% endblock %}

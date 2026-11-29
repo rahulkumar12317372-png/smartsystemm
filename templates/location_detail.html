@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}{{ location.name }} - Details & QR Code | VGU Smart Campus{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+  <a href="{{ url_for('campus_map') }}" class="btn btn-sm btn-secondary" style="margin-bottom: 12px;">
+    <i data-lucide="arrow-left"></i> Back to Campus Map
+  </a>
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div>
+      <span class="badge badge-{{ location.category|lower }}" style="margin-bottom: 8px;">{{ location.category }}</span>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--primary-navy);">{{ location.name }}</h1>
+      <div style="display: flex; align-items: center; gap: 12px; color: var(--gray-500); font-size: 0.9rem; margin-top: 4px;">
+        <span><i data-lucide="building" style="width: 15px; height: 15px; display: inline;"></i> {{ location.block }}</span>
+        {% if location.floor %}
+          <span>&bull;</span>
+          <span><i data-lucide="layers" style="width: 15px; height: 15px; display: inline;"></i> {{ location.floor }}</span>
+        {% endif %}
+        {% if location.room_number %}
+          <span>&bull;</span>
+          <span><i data-lucide="tag" style="width: 15px; height: 15px; display: inline;"></i> Room No: <strong>{{ location.room_number }}</strong></span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div style="display: flex; gap: 10px;">
+      <a href="{{ url_for('route_page') }}?start=gate_3&end={{ location.id }}" class="btn btn-primary btn-lg">
+        <i data-lucide="navigation"></i>
+        <span>Navigate Here (from Gate 3)</span>
+      </a>
+      <a href="{{ url_for('route_page') }}?start={{ location.id }}" class="btn btn-secondary btn-lg">
+        <i data-lucide="corner-up-right"></i>
+        <span>Start Route From Here</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Main Details Layout -->
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+  
+  <!-- Left Side: Information Card & Map Preview -->
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    
+    <!-- Description & Facilities Card -->
+    <div class="glass-card">
+      <h2 class="card-title">
+        <i data-lucide="info" style="color: var(--royal-blue);"></i>
+        <span>Location Overview</span>
+      </h2>
+      <p style="font-size: 1rem; color: var(--gray-700); line-height: 1.6; margin-bottom: 20px;">
+        {{ location.description }}
+      </p>
+
+      {% if location.facilities %}
+        <div style="background-color: var(--ice-blue-light); border: 1px solid #BFD5F2; border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
+          <h3 style="font-size: 0.88rem; font-weight: 700; color: var(--primary-navy); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+            <i data-lucide="check-circle-2" style="color: var(--success); width: 16px; height: 16px;"></i>
+            <span>Available Amenities & Facilities:</span>
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--gray-700);">
+            {{ location.facilities }}
+          </p>
+        </div>
+      {% endif %}
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; border-top: 1px solid var(--gray-200); padding-top: 16px;">
+        <div>
+          <span style="font-size: 0.76rem; color: var(--gray-500); text-transform: uppercase; font-weight: 600;">Schematic Coordinates</span>
+          <div style="font-size: 0.92rem; font-weight: 600; color: var(--primary-navy); margin-top: 2px;">
+            X: {{ location.x }}, Y: {{ location.y }}
+          </div>
+        </div>
+
+        <div>
+          <span style="font-size: 0.76rem; color: var(--gray-500); text-transform: uppercase; font-weight: 600;">Map Status</span>
+          <div style="font-size: 0.92rem; font-weight: 600; color: var(--royal-blue); margin-top: 2px;">
+            SAMPLE CAMPUS MAP DATA
+          </div>
+        </div>
+
+        <div>
+          <span style="font-size: 0.76rem; color: var(--gray-500); text-transform: uppercase; font-weight: 600;">Identifier</span>
+          <div style="font-size: 0.92rem; font-weight: 600; color: var(--gray-700); margin-top: 2px;">
+            {{ location.id }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related / In-Block Locations -->
+    {% if siblings %}
+    <div class="glass-card">
+      <h2 class="card-title">
+        <i data-lucide="building" style="color: var(--royal-blue);"></i>
+        <span>Other Locations in {{ location.block }}</span>
+      </h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px;">
+        {% for sib in siblings %}
+        <a href="{{ url_for('location_detail', loc_id=sib.id) }}" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background-color: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); color: var(--gray-800);">
+          <div>
+            <div style="font-weight: 600; font-size: 0.88rem;">{{ sib.name }}</div>
+            <div style="font-size: 0.76rem; color: var(--gray-500);">{{ sib.floor or sib.category }}</div>
+          </div>
+          <i data-lucide="chevron-right" style="width: 16px; height: 16px; color: var(--gray-400);"></i>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Right Side: QR Code Generator Card -->
+  <div class="qr-card">
+    <div class="badge badge-block" style="margin-bottom: 8px;">Physical Navigation Signage</div>
+    <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--primary-navy);">Campus QR Code</h3>
+    <p style="font-size: 0.82rem; color: var(--gray-500); margin-top: 4px;">
+      Scan with any smartphone camera to open this location's details and walking directions instantly.
+    </p>
+
+    <div class="qr-image-wrapper">
+      <img src="{{ url_for('api_qr_code', loc_id=location.id) }}" alt="QR Code for {{ location.name }}">
+    </div>
+
+    <div style="background-color: var(--gray-100); border-radius: var(--radius-sm); padding: 8px; font-size: 0.75rem; word-break: break-all; color: var(--gray-600); margin-bottom: 16px;">
+      {{ qr_url }}
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <a href="{{ url_for('api_qr_code', loc_id=location.id) }}" download="vgu_qr_{{ location.id }}.png" class="btn btn-navy" style="width: 100%;">
+        <i data-lucide="download"></i> Download QR Image
+      </a>
+      <a href="{{ url_for('campus_map') }}?select={{ location.id }}" class="btn btn-outline" style="width: 100%;">
+        <i data-lucide="map-pin"></i> View on Campus Map
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
